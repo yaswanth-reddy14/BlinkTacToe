@@ -1,4 +1,4 @@
-import { EmojiCategory } from '../types/gameTypes';
+import type { EmojiCategory } from '../types/gameTypes';
 
 export const emojiCategories: EmojiCategory[] = [
   {

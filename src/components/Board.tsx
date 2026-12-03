@@ -15,11 +15,13 @@ const Board: React.FC<BoardProps> = ({ board, onCellClick, winningLine, disabled
   };
 
   return (
-    <div className={`grid grid-cols-3 gap-3 md:gap-4 mx-auto ${disabled ? 'pointer-events-none' : ''}`}>
+    <div role="group" aria-label="Game board" className="grid grid-cols-3 gap-3 md:gap-4 mx-auto">
       {board.map((cell, index) => (
         <Cell
           key={index}
           value={cell}
+          position={index}
+          disabled={disabled}
           onClick={() => onCellClick(index)}
           isWinningCell={isWinningCell(index)}
         />

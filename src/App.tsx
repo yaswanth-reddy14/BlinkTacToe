@@ -1,4 +1,3 @@
-import React from 'react';
 import { emojiCategories } from './utils/emojiCategories';
 import useGameState from './hooks/useGameState';
 import Board from './components/Board';
