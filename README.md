@@ -26,26 +26,9 @@ A unique twist on the classic Tic Tac Toe game where emojis appear and disappear
 
 ### Vanishing Feature Implementation
 
-The vanishing mechanic is implemented through:
-
-1. **Timestamp Tracking**: Each placed emoji stores its placement timestamp
-2. **FIFO Queue**: Player emojis are managed in an array with position and timestamp
-3. **Automatic Removal**: When placing a 4th emoji:
-   - The oldest emoji is identified by timestamp
-   - Removed from both the board and player's emoji array
-   - The cell becomes available again
-
-Key code from `gameLogic.ts`:
-```typescript
-if (newPlayerEmojis[currentPlayer].length >= 3) {
-  const oldestIndex = getOldestEmojiIndex(newPlayerEmojis[currentPlayer]);
-  if (oldestIndex !== -1) {
-    const oldestPosition = newPlayerEmojis[currentPlayer][oldestIndex].position;
-    newBoard[oldestPosition] = null;
-    newPlayerEmojis[currentPlayer].splice(oldestIndex, 1);
-  }
-}
-```
+Each player's moves are queued in placement order. A fourth move removes the
+first remaining move from that queue and clears its board cell. Placement
+order is stable even if two moves have the same timestamp.
 
 ##  Future Improvements
 
@@ -88,7 +71,7 @@ Given more time, these features would enhance the game:
 
 ```bash
 # Install dependencies
-npm install
+npm ci
 
 # Start development server
 npm run dev
@@ -96,3 +79,15 @@ npm run dev
 # Build for production
 npm run build
 ```
+
+Use Node.js 22 or newer. Run `npm run lint` and `npm test` before building.
+The build runs TypeScript checks and writes the static site to `dist`.
+Use `npm run preview` to test that output locally.
+
+## Deployment
+
+On Vercel, choose Vite, use the repository root, and publish `dist` after
+`npm ci && npm run build`. On Render, create a Static Site with the same
+build command and publish directory. The game needs no server, database, or
+environment variables. If a hosted build fails, check the configured Node
+version and application root.

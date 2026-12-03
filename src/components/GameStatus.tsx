@@ -53,7 +53,7 @@ const GameStatus: React.FC<GameStatusProps> = ({
         </div>
       </div>
 
-      <h2 className={`text-2xl font-bold my-2 ${getStatusClasses()}`}>
+      <h2 aria-live="polite" className={`text-2xl font-bold my-2 ${getStatusClasses()}`}>
         {getStatusMessage()}
       </h2>
 

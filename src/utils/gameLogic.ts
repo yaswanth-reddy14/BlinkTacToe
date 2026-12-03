@@ -1,5 +1,5 @@
-import { CellValue, GameState, Player } from '../types/gameTypes';
-import { getRandomEmoji } from './emojiCategories';
+import type { CellValue, EmojiCategory, GameState, Player } from '../types/gameTypes';
+import { getRandomEmoji } from './emojiCategories.ts';
 
 // Check for a winner
 export const checkWinner = (board: CellValue[]): { winner: Player | null; winningLine: number[] | null } => {
@@ -31,27 +31,10 @@ export const isBoardFull = (board: CellValue[]): boolean => {
   return board.every(cell => cell !== null);
 };
 
-// Get the oldest emoji index for a player
-export const getOldestEmojiIndex = (playerEmojis: { emoji: string; position: number; timestamp: number }[]): number => {
-  if (playerEmojis.length === 0) return -1;
-  
-  let oldestIndex = 0;
-  let oldestTimestamp = playerEmojis[0].timestamp;
-  
-  for (let i = 1; i < playerEmojis.length; i++) {
-    if (playerEmojis[i].timestamp < oldestTimestamp) {
-      oldestTimestamp = playerEmojis[i].timestamp;
-      oldestIndex = i;
-    }
-  }
-  
-  return oldestIndex;
-};
-
 // Handle cell click
 export const handleCellClick = (index: number, gameState: GameState): GameState => {
   // If game is not in playing state or cell is already occupied, do nothing
-  if (gameState.gameStatus !== 'playing' || gameState.board[index] !== null) {
+  if (!Number.isInteger(index) || gameState.gameStatus !== 'playing' || gameState.board[index] !== null) {
     return gameState;
   }
 
@@ -73,13 +56,8 @@ export const handleCellClick = (index: number, gameState: GameState): GameState 
   
   // Check if player already has 3 emojis on the board
   if (newPlayerEmojis[currentPlayer].length >= 3) {
-    // Find the oldest emoji and remove it
-    const oldestIndex = getOldestEmojiIndex(newPlayerEmojis[currentPlayer]);
-    if (oldestIndex !== -1) {
-      const oldestPosition = newPlayerEmojis[currentPlayer][oldestIndex].position;
-      newBoard[oldestPosition] = null;
-      newPlayerEmojis[currentPlayer].splice(oldestIndex, 1);
-    }
+    const oldest = newPlayerEmojis[currentPlayer].shift();
+    if (oldest) newBoard[oldest.position] = null;
   }
   
   // Add new emoji to the board
@@ -106,12 +84,7 @@ export const handleCellClick = (index: number, gameState: GameState): GameState 
   }
   
   // Determine new game status
-  let newGameStatus = gameState.gameStatus;
-  if (winner) {
-    newGameStatus = 'won';
-  } else if (isBoardFull(newBoard)) {
-    newGameStatus = 'draw';
-  }
+  const newGameStatus = winner ? 'won' : isBoardFull(newBoard) ? 'draw' : 'playing';
   
   // Switch player if game continues
   const nextPlayer = currentPlayer === 1 ? 2 : 1;
@@ -134,9 +107,7 @@ export const initializeGame = (preserveCategories = false, prevState?: GameState
     ? prevState.playerCategories 
     : { 1: null, 2: null };
   
-  const initialGameStatus = preserveCategories && 
-    prevState?.playerCategories[1] !== null && 
-    prevState?.playerCategories[2] !== null 
+  const initialGameStatus = initialPlayerCategories[1] && initialPlayerCategories[2]
       ? 'playing' 
       : 'category-selection';
 
@@ -158,10 +129,12 @@ export const initializeGame = (preserveCategories = false, prevState?: GameState
 };
 
 // Select category for a player
-export const selectCategory = (player: Player, categoryIndex: number, categories: any[], gameState: GameState): GameState => {
+export const selectCategory = (player: Player, categoryIndex: number, categories: EmojiCategory[], gameState: GameState): GameState => {
+  const category = categories[categoryIndex];
+  if (!category || gameState.gameStatus !== 'category-selection') return gameState;
   const newPlayerCategories = {
     ...gameState.playerCategories,
-    [player]: categories[categoryIndex]
+    [player]: category
   };
   
   // Check if both players have selected categories

@@ -24,6 +24,8 @@ const CategorySelector: React.FC<CategorySelectorProps> = ({
         {categories.map((category, index) => (
           <button
             key={index}
+            type="button"
+            aria-pressed={selectedCategory?.name === category.name}
             onClick={() => onSelectCategory(player, index)}
             className={`
               p-3 rounded-lg shadow-sm flex flex-col items-center justify-center
